@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Comment Board{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1><a href="{{ url_for('comments_page') }}">Comment Board</a></h1>
+    {% if username %}
+      <p class="user">
+        <span class="avatar small" style="background: {{ username | avatar_color }}"
+              aria-hidden="true">{{ username[:1] | upper }}</span>
+        <b>{{ username }}</b> &middot; <a href="{{ url_for('logout') }}">change user</a>
+      </p>
+    {% endif %}
+  </header>
+
+  <div id="flashes" aria-live="polite">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ category }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="layout">
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <aside>
+      <section class="panel">
+        <h2>Search Comments</h2>
+        <form class="stack" action="{{ url_for('search_page') }}" method="get">
+          <label for="s-author">Author</label>
+          <input id="s-author" type="text" name="author" value="{{ author or '' }}">
+          <label for="s-query">Search items</label>
+          <input id="s-query" type="search" name="query" value="{{ query or '' }}"
+                 placeholder="words and #hashtags">
+          <button class="primary" type="submit">Search</button>
+        </form>
+      </section>
+
+      {% if top_tags %}
+      <section class="panel">
+        <h2>Popular Hashtags</h2>
+        <ul class="cloud">
+          {% for tag, n in top_tags %}
+            <li><a class="tag" href="{{ url_for('search_page', query=tag) }}">{{ tag }}
+              <span class="count">{{ n }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+
+  <footer>Eden Hebron &mdash; COP 4045</footer>
+</body>
+</html>

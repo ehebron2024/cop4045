@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Search - Comment Board{% endblock %}
+{% block content %}
+  <h2>Search Results</h2>
+  <p class="summary">
+    Author: <b>{{ author or 'any' }}</b> &middot;
+    items: <b>{{ query or 'none' }}</b> &middot;
+    {{ total }} match{{ '' if total == 1 else 'es' }}
+  </p>
+  {% with empty_msg="No comments match the search.", endpoint="search_page" %}
+    {% include "_table.html" %}
+  {% endwith %}
+  <p><a href="{{ url_for('comments_page') }}">&larr; Back to comments</a></p>
+{% endblock %}

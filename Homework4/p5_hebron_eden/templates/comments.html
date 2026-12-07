@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if not username %}
+    <section class="panel">
+      <h2>Who are you?</h2>
+      <form class="stack" method="post">
+        <label for="username">Your name</label>
+        <input id="username" type="text" name="username" required autofocus>
+        <button class="primary" type="submit">Enter</button>
+      </form>
+    </section>
+  {% else %}
+    <section class="panel">
+      <h2>New Comment</h2>
+      <form id="comment-form" class="stack" method="post"
+            data-api="{{ url_for('post_comment') }}" data-page="{{ page }}">
+        <label for="comment">Comment</label>
+        <textarea id="comment" name="comment" rows="3" maxlength="{{ max_len }}"
+                  required placeholder="What's on your mind? #hashtags work here too"></textarea>
+        <div class="row">
+          <div class="grow">
+            <label for="hashtags">Hashtags</label>
+            <input id="hashtags" type="text" name="hashtags" placeholder="#NBA,#Heat">
+          </div>
+          <span id="counter" class="counter">0 / {{ max_len }}</span>
+          <button class="primary" type="submit">Post</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  <h2>All Comments</h2>
+  {% with empty_msg="No comments yet. Be the first!", endpoint="comments_page" %}
+    {% include "_table.html" %}
+  {% endwith %}
+{% endblock %}

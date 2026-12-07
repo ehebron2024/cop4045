@@ -1,0 +1,12 @@
+{# Table of comments; expects rows, items, page, pages, empty_msg, endpoint. #}
+{% from "_macros.html" import comment_row, pager with context %}
+<table class="comments" {% if not rows %}hidden{% endif %}>
+  <thead>
+    <tr><th>Author</th><th>Date &amp; Time</th><th>Comment</th><th>Hashtags</th></tr>
+  </thead>
+  <tbody>
+    {% for c in rows %}{{ comment_row(c, items) }}{% endfor %}
+  </tbody>
+</table>
+{% if not rows %}<p class="empty">{{ empty_msg }}</p>{% endif %}
+{{ pager(page, pages, endpoint) }}

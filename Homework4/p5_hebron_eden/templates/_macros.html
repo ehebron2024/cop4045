@@ -1,0 +1,38 @@
+{# Reusable pieces: one comment table row, and page links. #}
+
+{% macro comment_row(c, items) %}
+<tr>
+  <td class="author" data-label="Author">
+    <span class="avatar" style="background: {{ c.author | avatar_color }}"
+          aria-hidden="true">{{ c.author[:1] | upper }}</span>
+    <a href="{{ url_for('search_page', author=c.author) }}">{{ c.author }}</a>
+  </td>
+  <td class="when" data-label="Date &amp; Time">
+    <time datetime="{{ c.datetime | isotime }}" title="{{ c.datetime | longtime }}">{{ c.datetime | ago }}</time>
+  </td>
+  <td class="text" data-label="Comment">{{ c.text | highlight(items) }}</td>
+  <td class="tags" data-label="Hashtags">
+    {%- for t in c.tags %}
+    <a class="tag{% if t | lower in items %} hit{% endif %}"
+       href="{{ url_for('search_page', query=t) }}">{{ t }}</a>
+    {%- endfor %}
+  </td>
+</tr>
+{% endmacro %}
+
+{% macro pager(page, pages, endpoint) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% set args = request.args.to_dict() %}
+  {% if page > 1 %}
+    {% set _ = args.update(page=page - 1) %}
+    <a href="{{ url_for(endpoint, **args) }}">&larr; Newer</a>
+  {% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}
+    {% set _ = args.update(page=page + 1) %}
+    <a href="{{ url_for(endpoint, **args) }}">Older &rarr;</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

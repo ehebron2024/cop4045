@@ -1,9 +1,6 @@
 """
 Problem 5: Web Comment Board Application (Flask + Jinja2).
 
-Run from this directory:
-    python app.py
-then open http://127.0.0.1:5000/ in a browser.
 
 Pages:
     /         -- comment page: form for a new comment, table of all comments,

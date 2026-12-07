@@ -5,19 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}Comment Board{% endblock %}</title>
+  <script>
+    // Apply the saved theme before the page draws, so it never flashes.
+    try {
+      const t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
   <header class="top">
     <h1><a href="{{ url_for('comments_page') }}">Comment Board</a></h1>
-    {% if username %}
-      <p class="user">
-        <span class="avatar small" style="background: {{ username | avatar_color }}"
-              aria-hidden="true">{{ username[:1] | upper }}</span>
-        <b>{{ username }}</b> &middot; <a href="{{ url_for('logout') }}">change user</a>
-      </p>
-    {% endif %}
+    <div class="header-right">
+      {% if username %}
+        <p class="user">
+          <span class="avatar small" style="background: {{ username | avatar_color }}"
+                aria-hidden="true">{{ username[:1] | upper }}</span>
+          <b>{{ username }}</b> &middot; <a href="{{ url_for('logout') }}">change user</a>
+        </p>
+      {% endif %}
+      <button id="theme-toggle" class="theme-toggle" type="button" hidden
+              title="Switch between automatic, light and dark themes">
+        <span class="icon" aria-hidden="true">&#9680;</span> <span class="label">Auto</span>
+      </button>
+    </div>
   </header>
 
   <div id="flashes" aria-live="polite">

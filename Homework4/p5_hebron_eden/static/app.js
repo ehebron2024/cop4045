@@ -85,7 +85,41 @@ function refreshTimes() {
   });
 }
 
+// ---- theme toggle: Auto (follow the system) -> Light -> Dark -> Auto
+const THEMES = {
+  auto:  { icon: "\u25D0", label: "Auto",  next: "light" },
+  light: { icon: "\u2600", label: "Light", next: "dark" },
+  dark:  { icon: "\u263E", label: "Dark",  next: "auto" },
+};
+
+function currentTheme() {
+  return document.documentElement.dataset.theme || "auto";
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  if (theme === "auto") delete root.dataset.theme;
+  else root.dataset.theme = theme;
+  try {
+    if (theme === "auto") localStorage.removeItem("theme");
+    else localStorage.setItem("theme", theme);
+  } catch (e) { /* storage blocked: the theme lasts for this page only */ }
+  const button = document.getElementById("theme-toggle");
+  button.querySelector(".icon").textContent = THEMES[theme].icon;
+  button.querySelector(".label").textContent = THEMES[theme].label;
+  button.setAttribute("aria-label", `Theme: ${THEMES[theme].label}. Switch to ${THEMES[THEMES[theme].next].label}.`);
+}
+
+function setupThemeToggle() {
+  const button = document.getElementById("theme-toggle");
+  if (!button) return;
+  button.hidden = false;          // only useful with JavaScript on
+  applyTheme(currentTheme());
+  button.addEventListener("click", () => applyTheme(THEMES[currentTheme()].next));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  setupThemeToggle();
   setupCounter();
   setupAjaxPost();
   setInterval(refreshTimes, 30000);
